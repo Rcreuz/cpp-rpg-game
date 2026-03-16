@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/new/prefix1">
+        <file>Player.png</file>
+    </qresource>
+</RCC>
