@@ -16,6 +16,9 @@ qt_add_qml_module(appprojetcpp
     URI projetcpp
     QML_FILES
         Main.qml
+        RESOURCES Player.qrc
+        SOURCES player.h player.cpp
+        QML_FILES Player.qml
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

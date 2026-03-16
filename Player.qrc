@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>Player.qml</file>
+    </qresource>
+</RCC>
