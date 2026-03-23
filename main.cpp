@@ -22,5 +22,7 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("ObjetGameMap", &Map);
     engine.loadFromModule("projetcpp", "Main");
 
+
+
     return app.exec();
 }

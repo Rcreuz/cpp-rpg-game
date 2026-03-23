@@ -21,7 +21,44 @@ Window {
     Item {
         anchors.fill: parent
         focus: true
+
+        property bool moveUp: false
+        property bool moveDown: false
+        property bool moveLeft: false
+        property bool moveRight: false
+
+        Keys.onReleased: (event) => {
+            if (event.isAutoRepeat) return;
+
+            if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) moveUp = false;
+            if (event.key === Qt.Key_Down || event.key === Qt.Key_S) moveDown = false;
+            if (event.key === Qt.Key_Left || event.key === Qt.Key_Q) moveLeft = false;
+            if (event.key === Qt.Key_Right || event.key === Qt.Key_D) moveRight = false;
+        }
+
+
         Keys.onPressed: (event)=> {
+            if (inCombat) return;
+            if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) moveUp = true; //else moveUp = false;
+            if (event.key === Qt.Key_Down || event.key === Qt.Key_S) moveDown = true; //else moveDown = false;
+            if (event.key === Qt.Key_Left || event.key === Qt.Key_Q) moveLeft = true; //else moveLeft = false;
+            if (event.key === Qt.Key_Right || event.key === Qt.Key_D) moveRight = true; //else moveRight = false;
+
+
+
+        }
+
+        FrameAnimation {
+                running: !inCombat // Automatically pause movement calculations during combat
+
+                onTriggered: {
+                    if(moveUp) ObjetPlayer.up();
+                    if(moveDown) ObjetPlayer.down();
+                    if(moveRight) ObjetPlayer.right();
+                    if(moveLeft) ObjetPlayer.left();
+                }
+        }
+        /*Keys.onPressed: (event)=> {
             if (inCombat) return;
             switch (event.key){
                 case Qt.Key_Up:
@@ -37,15 +74,15 @@ Window {
                 case Qt.Key_Q:
                     ObjetPlayer.left(); break;
             }
-        }
+        }*/
 
         Rectangle {
             id: map
             anchors.fill: parent
-            color: "#5bc252"
+            color: "black"
 
             Repeater {
-                model: ObjetGameMap.getVisibleTiles(ObjetPlayer.position.x, ObjetPlayer.position.y, 35)
+                model: ObjetGameMap.getVisibleTiles(ObjetPlayer.position.x, ObjetPlayer.position.y, 10)
 
                 delegate: Rectangle {
                     width: 32
@@ -56,17 +93,17 @@ Window {
                     x: (modelData.x - ObjetPlayer.position.x) * 32 + (map.width / 2 - 16)
                     y: (modelData.y - ObjetPlayer.position.y) * 32 + (map.height / 2 - 16)
 
-                    // color: {
-                    //     switch(modelData.type) {
+                     color: {
+                         switch(modelData.type) {
                     //         case 0: return "#5bc252" // GRASS
                     //         case 1: return "#8b5a2b" // PATH
                     //         case 2: return "#3498db" // WATER
-                    //         case 3: return "#228b22" // TREE
+                             case 3: return "#228b22" // TREE
                     //         case 4: return "#2c3e50" // WALL
-                    //         case 5: return "#006400" // BUSH
+                             case 5: return "#006400" // BUSH
                     //         default: return "#000000"
-                    //     }
-                    // }
+                         }
+                     }
 
                     Image {
                         id: image
@@ -79,7 +116,7 @@ Window {
                             case 3: return "qrc:/assets/rock.png" // TREE
                             case 4: return "qrc:/assets/wall_1.png" // WALL
                             case 5: return "qrc:/assets/bush.png" // BUSH
-                            default: return "#000000"
+                            default: return "transparent"
                         }
                         fillMode: Image.PreserveAspectFit
                     } //faut mettre l'image du joueur, là c un cercle.
@@ -93,17 +130,20 @@ Window {
                 id: player
                 width: 32
                 height: 32
+                color: "transparent"
                 x: map.width / 2 - 16
                 y: map.height / 2 - 16
 
+
                 Image {
-                    id: image
+                    id: playerimage
                     width: 32
                     height: 32
                     source: "qrc:/assets/player.png"
                     fillMode: Image.PreserveAspectFit
                 } //faut mettre l'image du joueur, là c un cercle.
             }
+
             Rectangle {
                 anchors.top: parent.top
                 anchors.right: parent.right
@@ -122,7 +162,7 @@ Window {
             Rectangle {
                 id: battleScreen
                 anchors.fill: parent
-                color: "#2c3e50" // Bleu nuit
+                color: "#000000" // Bleu nuit
                 visible: inCombat // N'apparaît que lors d'un combat !
                 Text {
                     text: "Un Monstre de Niveau " + currentMonsterLevel + " apparaît !"
@@ -156,5 +196,6 @@ Window {
             }
 
         }
+
     }
 }
