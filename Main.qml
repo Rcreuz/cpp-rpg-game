@@ -1,21 +1,28 @@
 import QtQuick
+import QtQuick.Controls
 
 Window {
     width: 800
     height: 800
     visible: true
-    title: qsTr("Hello World")
+    title: qsTr("Jeux projet cpp")
 
+    property bool inCombat: false
+    property int currentMonsterLevel: 1
 
-    Rectangle {
-        id: map
-        x: -ObjetPlayer.position.x * 20
-        y: -ObjetPlayer.position.y * 20
-        width: 800
-        height: 800
-        color: "#5bc252"
+    Connections {
+            target: ObjetGameMap
+            function onCombat(level) {
+                currentMonsterLevel = level;
+                inCombat = true; //écran de combat
+            }
+        }
+
+    Item {
+        anchors.fill: parent
         focus: true
         Keys.onPressed: (event)=> {
+            if (inCombat) return;
             switch (event.key){
                 case Qt.Key_Up:
                 case Qt.Key_Z:
@@ -24,311 +31,105 @@ Window {
                 case Qt.Key_S:
                     ObjetPlayer.down(); break;
                 case Qt.Key_Right:
-                                case Qt.Key_D:
-                                ObjetPlayer.right(); break;
-                                case Qt.Key_Left:
-                                case Qt.Key_Q:
-                                ObjetPlayer.left(); break;
-                            }
-                        }
-
-        Rectangle {
-            id: rectangle23
-            x: 350
-            y: 302
-            width: 20
-            height: 20
-            color: "#989898"
+                case Qt.Key_D:
+                    ObjetPlayer.right(); break;
+                case Qt.Key_Left:
+                case Qt.Key_Q:
+                    ObjetPlayer.left(); break;
+            }
         }
 
         Rectangle {
-            id: rectangle25
-            x: 430
-            y: 302
-            width: 20
-            height: 20
-            color: "#989898"
+            id: map
+            anchors.fill: parent
+            color: "#5bc252"
+
+            Repeater {
+                model: ObjetGameMap.getVisibleTiles(ObjetPlayer.position.x, ObjetPlayer.position.y, 35)
+
+                delegate: Rectangle {
+                    width: 32
+                    height: 32
+
+
+                    //centrage du joueur
+                    x: (modelData.x - ObjetPlayer.position.x) * 32 + (map.width / 2 - 16)
+                    y: (modelData.y - ObjetPlayer.position.y) * 32 + (map.height / 2 - 16)
+
+                    color: {
+                        switch(modelData.type) {
+                            case 0: return "#5bc252" // GRASS
+                            case 1: return "#8b5a2b" // PATH
+                            case 2: return "#3498db" // WATER
+                            case 3: return "#228b22" // TREE
+                            case 4: return "#2c3e50" // WALL
+                            case 5: return "#006400" // BUSH
+                            default: return "#000000"
+                        }
+                    }
+                }
+            }
+
+            //joueur
+            Rectangle {
+                id: player
+                width: 32
+                height: 32
+                x: map.width / 2 - 16
+                y: map.height / 2 - 16
+                color: "red"
+                radius: 16 //faut mettre l'image du joueur, là c un cercle.
+            }
+            Rectangle {
+                anchors.top: parent.top
+                anchors.right: parent.right
+                anchors.margins: 10
+                width: 150; height: 100
+                color: "white"
+                border.color: "black"
+                radius: 5
+                Column {
+                    anchors.centerIn: parent
+                    Text { text: "HP: " + ObjetPlayer.hp + " / " + ObjetPlayer.maxHp }
+                    Text { text: "Dégâts: " + ObjetPlayer.damage }
+                    Text { text: "Or: " + ObjetPlayer.money + " $" }
+                }
+            }
+            Rectangle {
+                id: battleScreen
+                anchors.fill: parent
+                color: "#2c3e50" // Bleu nuit
+                visible: inCombat // N'apparaît que lors d'un combat !
+                Text {
+                    text: "Un Monstre de Niveau " + currentMonsterLevel + " apparaît !"
+                    color: "white"
+                    font.pixelSize: 30
+                    anchors.top: parent.top
+                    anchors.topMargin: 50
+                    anchors.horizontalCenter: parent.horizontalCenter
+                }
+
+                // Un carré pour représenter le monstre en attendant l'image
+                Rectangle {
+                    width: 150; height: 150
+                    color: currentMonsterLevel === 3 ? "red" : (currentMonsterLevel === 2 ? "orange" : "yellow")
+                    anchors.centerIn: parent
+                    radius: 10
+                }
+
+                // Bouton pour gagner le combat
+                Button {
+                    text: "Attaquer et Gagner !"
+                    anchors.bottom: parent.bottom
+                    anchors.bottomMargin: 50
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: 200; height: 50
+                    onClicked: {
+                        ObjetPlayer.winBattle(currentMonsterLevel); // Donne les récompenses
+                        inCombat = false; // Ferme l'écran de combat et rend la map
+                    }
+                }
+            }
         }
-
-        Rectangle {
-            id: rectangle24
-            x: 250
-            y: 302
-            width: 100
-            height: 20
-            color: "#989898"
-        }
-
-        Rectangle {
-            id: rectangle26
-            x: 450
-            y: 302
-            width: 100
-            height: 20
-            color: "#989898"
-        }
-
-                        Rectangle {
-                            id: rectangle29
-                            x: 250
-                            y: 82
-                            width: 200
-                            height: 20
-                            color: "#989898"
-                        }
-
-                        Rectangle {
-                            id: rectangle30
-                            x: 450
-                            y: 82
-                            width: 100
-                            height: 20
-                            color: "#989898"
-                        }
-
-                        Rectangle {
-                            id: rectangle27
-                            x: 250
-                            y: 102
-                            width: 20
-                            height: 200
-                            color: "#989898"
-                        }
-
-                        Rectangle {
-                            id: rectangle28
-                            x: 530
-                            y: 102
-                            width: 20
-                            height: 200
-                            color: "#989898"
-                        }
-
-                        Rectangle {
-                            id: rectangle31
-                            x: 270
-                            y: 102
-                            width: 260
-                            height: 200
-                            color: "#e9e9e9"
-                        }
-
-
-
-
-
-
-
     }
-
-    Rectangle {
-        id: fieldofvision
-        x: 342
-        y: 46
-        width: 200
-        height: 200
-        color: "#00b63f4e"
-        visible: false
-        focus: true
-        anchors.centerIn: parent
-
-                Rectangle {
-                    id: rectangle1
-                    x: 0
-                    y: -200
-                    width: 200
-                    height: 200
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle2
-                    x: -200
-                    y: 0
-                    width: 200
-                    height: 200
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle3
-                    x: 200
-                    y: 0
-                    width: 200
-                    height: 200
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle4
-                    x: 0
-                    y: 200
-                    width: 200
-                    height: 200
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle6
-                    x: 20
-                    y: 0
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle10
-                    x: 0
-                    y: 0
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle12
-                    x: 0
-                    y: 20
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle14
-                    x: 0
-                    y: 180
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle15
-                    x: 0
-                    y: 160
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle16
-                    x: 20
-                    y: 180
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                    rotation: 0
-                }
-
-                Rectangle {
-                    id: rectangle7
-                    x: 160
-                    y: 0
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle11
-                    x: 180
-                    y: 0
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle13
-                    x: 180
-                    y: 20
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle8
-                    x: 160
-                    y: 180
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle17
-                    x: 180
-                    y: 160
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle18
-                    x: 90
-                    y: 90
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle5
-                    x: -200
-                    y: -200
-                    width: 200
-                    height: 200
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle9
-                    x: 200
-                    y: -200
-                    width: 200
-                    height: 200
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle19
-                    x: 200
-                    y: 200
-                    width: 200
-                    height: 200
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle20
-                    x: -200
-                    y: 200
-                    width: 200
-                    height: 200
-                    color: "#000000"
-                }
-
-                Rectangle {
-                    id: rectangle21
-                    x: 180
-                    y: 180
-                    width: 20
-                    height: 20
-                    color: "#000000"
-                }
-    }
-
-    Player {
-        id: player
-        z: 10
-        focus: true
-        anchors.centerIn: parent
-    }
-
-
 }
