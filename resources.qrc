@@ -14,5 +14,8 @@
         <file>assets/wall_3.png</file>
         <file>assets/wall_top.png</file>
         <file>assets/water.png</file>
+        <file>assets/boss1.png</file>
+        <file>assets/boss2.png</file>
+        <file>assets/boss3.png</file>
     </qresource>
 </RCC>
