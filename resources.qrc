@@ -1,5 +1,18 @@
 <RCC>
-    <qresource prefix="/new/prefix1">
-        <file>Player.png</file>
+    <qresource prefix="/new/prefix1"/>
+    <qresource prefix="/">
+        <file>assets/bush.png</file>
+        <file>assets/door.png</file>
+        <file>assets/floor.png</file>
+        <file>assets/grass_1.png</file>
+        <file>assets/grass_2.png</file>
+        <file>assets/player.png</file>
+        <file>assets/rock.png</file>
+        <file>assets/sand.png</file>
+        <file>assets/wall_1.png</file>
+        <file>assets/wall_2.png</file>
+        <file>assets/wall_3.png</file>
+        <file>assets/wall_top.png</file>
+        <file>assets/water.png</file>
     </qresource>
 </RCC>

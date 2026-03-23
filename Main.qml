@@ -56,17 +56,35 @@ Window {
                     x: (modelData.x - ObjetPlayer.position.x) * 32 + (map.width / 2 - 16)
                     y: (modelData.y - ObjetPlayer.position.y) * 32 + (map.height / 2 - 16)
 
-                    color: {
-                        switch(modelData.type) {
-                            case 0: return "#5bc252" // GRASS
-                            case 1: return "#8b5a2b" // PATH
-                            case 2: return "#3498db" // WATER
-                            case 3: return "#228b22" // TREE
-                            case 4: return "#2c3e50" // WALL
-                            case 5: return "#006400" // BUSH
+                    // color: {
+                    //     switch(modelData.type) {
+                    //         case 0: return "#5bc252" // GRASS
+                    //         case 1: return "#8b5a2b" // PATH
+                    //         case 2: return "#3498db" // WATER
+                    //         case 3: return "#228b22" // TREE
+                    //         case 4: return "#2c3e50" // WALL
+                    //         case 5: return "#006400" // BUSH
+                    //         default: return "#000000"
+                    //     }
+                    // }
+
+                    Image {
+                        id: image
+                        width: 32
+                        height: 32
+                        source : switch(modelData.type) {
+                            case 0: return "qrc:/assets/grass_1.png" // GRASS
+                            case 1: return "qrc:/assets/sand.png" // PATH
+                            case 2: return "qrc:/assets/water.png" // WATER
+                            case 3: return "qrc:/assets/rock.png" // TREE
+                            case 4: return "qrc:/assets/wall_1.png" // WALL
+                            case 5: return "qrc:/assets/bush.png" // BUSH
                             default: return "#000000"
                         }
-                    }
+                        fillMode: Image.PreserveAspectFit
+                    } //faut mettre l'image du joueur, là c un cercle.
+
+
                 }
             }
 
@@ -77,8 +95,14 @@ Window {
                 height: 32
                 x: map.width / 2 - 16
                 y: map.height / 2 - 16
-                color: "red"
-                radius: 16 //faut mettre l'image du joueur, là c un cercle.
+
+                Image {
+                    id: image
+                    width: 32
+                    height: 32
+                    source: "qrc:/assets/player.png"
+                    fillMode: Image.PreserveAspectFit
+                } //faut mettre l'image du joueur, là c un cercle.
             }
             Rectangle {
                 anchors.top: parent.top
@@ -130,6 +154,7 @@ Window {
                     }
                 }
             }
+
         }
     }
 }
