@@ -14,67 +14,49 @@ Window {
             target: ObjetGameMap
             function onCombat(level) {
                 currentMonsterLevel = level;
-                inCombat = true; //écran de combat
+                inCombat = true;
             }
         }
 
     Item {
-        anchors.fill: parent
-        focus: true
+        id: gameArea
+                anchors.fill: parent
+                focus: true
 
-        property bool moveUp: false
-        property bool moveDown: false
-        property bool moveLeft: false
-        property bool moveRight: false
+                property bool moveUp: false
+                property bool moveDown: false
+                property bool moveLeft: false
+                property bool moveRight: false
 
-        Keys.onReleased: (event) => {
-            if (event.isAutoRepeat) return;
+                Keys.onReleased: (event) => {
+                    if (event.isAutoRepeat) return;
 
-            if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) moveUp = false;
-            if (event.key === Qt.Key_Down || event.key === Qt.Key_S) moveDown = false;
-            if (event.key === Qt.Key_Left || event.key === Qt.Key_Q) moveLeft = false;
-            if (event.key === Qt.Key_Right || event.key === Qt.Key_D) moveRight = false;
-        }
-
-
-        Keys.onPressed: (event)=> {
-            if (inCombat) return;
-            if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) moveUp = true; //else moveUp = false;
-            if (event.key === Qt.Key_Down || event.key === Qt.Key_S) moveDown = true; //else moveDown = false;
-            if (event.key === Qt.Key_Left || event.key === Qt.Key_Q) moveLeft = true; //else moveLeft = false;
-            if (event.key === Qt.Key_Right || event.key === Qt.Key_D) moveRight = true; //else moveRight = false;
-
-
-
-        }
-
-        FrameAnimation {
-                running: !inCombat // Automatically pause movement calculations during combat
-
-                onTriggered: {
-                    if(moveUp) ObjetPlayer.up();
-                    if(moveDown) ObjetPlayer.down();
-                    if(moveRight) ObjetPlayer.right();
-                    if(moveLeft) ObjetPlayer.left();
+                    if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) gameArea.moveUp = false;
+                    if (event.key === Qt.Key_Down || event.key === Qt.Key_S) gameArea.moveDown = false;
+                    if (event.key === Qt.Key_Left || event.key === Qt.Key_Q) gameArea.moveLeft = false;
+                    if (event.key === Qt.Key_Right || event.key === Qt.Key_D) gameArea.moveRight = false;
                 }
-        }
-        /*Keys.onPressed: (event)=> {
-            if (inCombat) return;
-            switch (event.key){
-                case Qt.Key_Up:
-                case Qt.Key_Z:
-                    ObjetPlayer.up(); break;
-                case Qt.Key_Down:
-                case Qt.Key_S:
-                    ObjetPlayer.down(); break;
-                case Qt.Key_Right:
-                case Qt.Key_D:
-                    ObjetPlayer.right(); break;
-                case Qt.Key_Left:
-                case Qt.Key_Q:
-                    ObjetPlayer.left(); break;
-            }
-        }*/
+
+                Keys.onPressed: (event)=> {
+                    if (inCombat || event.isAutoRepeat) return;
+
+                    if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) gameArea.moveUp = true;
+                    if (event.key === Qt.Key_Down || event.key === Qt.Key_S) gameArea.moveDown = true;
+                    if (event.key === Qt.Key_Left || event.key === Qt.Key_Q) gameArea.moveLeft = true;
+                    if (event.key === Qt.Key_Right || event.key === Qt.Key_D) gameArea.moveRight = true;
+                }
+
+                Timer {
+                    id: movementTimer
+                    running: !inCombat && (gameArea.moveUp || gameArea.moveDown || gameArea.moveLeft || gameArea.moveRight)
+                    repeat: true
+                    interval: 150
+                    onTriggered: {
+                        if(gameArea.moveUp) ObjetPlayer.up();
+                        if(gameArea.moveDown) ObjetPlayer.down();
+                        if(gameArea.moveRight) ObjetPlayer.right();
+                        if(gameArea.moveLeft) ObjetPlayer.left();
+                    }}
 
         Rectangle {
             id: map
@@ -101,7 +83,7 @@ Window {
                              case 3: return "#228b22" // TREE
                     //         case 4: return "#2c3e50" // WALL
                              case 5: return "#006400" // BUSH
-                    //         default: return "#000000"
+                             default: return "#000000"
                          }
                      }
 
