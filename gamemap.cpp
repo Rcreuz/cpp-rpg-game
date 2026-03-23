@@ -9,6 +9,15 @@ GameMap::GameMap(QObject *parent) : QObject{parent} {
 
     mapData = std::vector<std::vector<int>>(height, std::vector<int>(width, GRASS));
 
+    for (int i = 0; i < width; ++i) {
+        for (int j = 0; j < height; ++j){
+            int roll = std::rand() % 100;
+            if(roll<=2) mapData[j][i] = GRASS2;
+            else if (roll<=3) mapData[j][i] = ROCK;
+        }
+    }
+
+
     //Bordures
     for (int i = 0; i < width; ++i) {
         mapData[0][i] = TREE; mapData[1][i] = TREE;
@@ -21,8 +30,21 @@ GameMap::GameMap(QObject *parent) : QObject{parent} {
 
     //Château
     for (int y = 2; y <= 18; ++y) {
-        for (int x = 30; x <= 59; ++x) mapData[y][x] = WALL;
+        for (int x = 30; x <= 59; ++x) mapData[y][x] = WALLT;
     }
+
+    for (int x = 31; x <= 58; ++x) {int roll = std::rand() % 100; if(roll>25) mapData[2][x] = WALL; else if(roll>7) mapData[2][x]= WALL2; else mapData[2][x]=WALL3;}
+
+
+    for (int x = 30; x <= 59; ++x) {mapData[18][x] = WALL;}
+
+    //sol
+    for (int y = 3; y <= 17; ++y) {
+        for (int x = 31; x <= 58; ++x) mapData[y][x] = FLOOR;
+    }
+
+    for (int x = 43; x <= 47; ++x) mapData[18][x] = FLOOR;
+
 
     //chemin principal
     for (int y = 19; y < height - 2; ++y) {
@@ -47,6 +69,26 @@ GameMap::GameMap(QObject *parent) : QObject{parent} {
         for (int x = 15; x <= 29; ++x) mapData[y][x] = WALL;
         for (int x = 61; x <= 75; ++x) mapData[y][x] = WALL;
     }
+
+    for (int y = 43; y <= 47; ++y) {
+        for (int x = 16; x <= 28; ++x) mapData[y][x] = FLOOR;
+        for (int x = 62; x <= 74; ++x) mapData[y][x] = FLOOR;
+    }
+
+    for (int y = 42; y <= 47; ++y) {
+        mapData[y][15] = WALLT;
+        mapData[y][29] = WALLT;
+        mapData[y][61] = WALLT;
+        mapData[y][75] = WALLT;
+    }
+
+    for (int y = 44; y <= 46; ++y) {
+        mapData[y][29] = FLOOR;
+        mapData[y][61] = FLOOR;
+    }
+
+    mapData[43][29] = WALL;
+    mapData[43][61] = WALL;
 
     //chemins secondaires
     for (int y = 44; y <= 46; ++y) {
@@ -80,7 +122,7 @@ QVariantList GameMap::getVisibleTiles(int playerX, int playerY, int radius) {
 
 bool GameMap::isWalkable(int x, int y) {
     int type = getTileType(x, y);
-    return (type == GRASS || type == PATH || type == BUSH);
+    return (type == GRASS || type == PATH || type == BUSH || type == FLOOR || type == GRASS2 || type == BOSS);
 }
 
 void GameMap::checkEncounter(int x, int y) {

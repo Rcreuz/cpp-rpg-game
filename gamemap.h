@@ -18,7 +18,16 @@ public:
         WATER = 2,
         TREE = 3,
         WALL = 4,
-        BUSH = 5
+        BUSH = 5,
+        GRASS2 = 6,
+        WALL2 = 7,
+        WALL3 =8,
+        WALLT = 9,
+        FLOOR = 10,
+        ROCK = 11,
+        BOSS = 99,
+
+
     };
 
     Q_INVOKABLE QVariantList getVisibleTiles(int playerX, int playerY, int radius);
