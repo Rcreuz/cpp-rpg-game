@@ -31,21 +31,26 @@ GameMap::GameMap(QObject *parent) : QObject{parent} {
 
     //Château
     for (int y = 2; y <= 18; ++y) {
-        for (int x = 30; x <= 59; ++x) mapData[y][x] = WALLT;
+        for (int x = 30; x <= 60; ++x) mapData[y][x] = WALLT;
     }
 
-    for (int x = 31; x <= 58; ++x) {int roll = std::rand() % 100; if(roll>25) mapData[2][x] = WALL; else if(roll>7) mapData[2][x]= WALL2; else mapData[2][x]=WALL3;}
+    for (int x = 31; x <= 59; ++x) {int roll = std::rand() % 100; if(roll>25) mapData[2][x] = WALL; else if(roll>7) mapData[2][x]= WALL2; else mapData[2][x]=WALL3;}
 
 
-    for (int x = 30; x <= 59; ++x) {mapData[18][x] = WALL;}
+    for (int x = 30; x <= 60; ++x) {mapData[18][x] = WALL;
+    }
 
     //sol
     for (int y = 3; y <= 17; ++y) {
-        for (int x = 31; x <= 58; ++x) mapData[y][x] = FLOOR;
+        for (int x = 31; x <= 59; ++x) mapData[y][x] = FLOOR;
     }
 
     for (int x = 43; x <= 47; ++x) mapData[18][x] = FLOOR;
 
+    //boss
+    mapData[10][35] = BOSS1; // Au milieu à gauche
+    mapData[10][55] = BOSS2; // Au milieu à droite
+    mapData[5][45] = BOSS3;  // Tout en haut au centre
 
     //chemin principal
     for (int y = 19; y < height - 2; ++y) {
@@ -128,7 +133,7 @@ QVariantList GameMap::getVisibleTiles(int playerX, int playerY, int radius) {
 
 bool GameMap::isWalkable(int x, int y) {
     int type = getTileType(x, y);
-    return (type == GRASS || type == PATH || type == BUSH || type == FLOOR || type == GRASS2 || type == BOSS);
+    return (type == GRASS || type == PATH || type == BUSH || type == FLOOR || type == GRASS2 || type == BOSS1 || type == BOSS2 || type == BOSS3);
 }
 
 void GameMap::activateBuff() {
@@ -151,6 +156,24 @@ void GameMap::updateBuffTimer() {
     }
 }
 void GameMap::checkEncounter(int x, int y) {
+    int tile = getTileType(x, y);
+    if (tile == BOSS1) {
+        emit combat(4);
+        return;
+    }
+    else if (tile == BOSS2) {
+        emit combat(5);
+        return;
+    }
+    else if (tile == BOSS3) {
+        if (!m_boss1Defeated || !m_boss2Defeated) {
+            emit showMessage("Le Boss Final vous observe... \nBattez d'abord ses 2 gardes !");
+            return;
+        } else {
+            emit combat(6);
+            return;
+        }
+    }
     if (getTileType(x, y) == BUSH) {
         bushSteps++;
 
@@ -185,4 +208,18 @@ void GameMap::checkInteraction(int x, int y) {
     int tile = getTileType(x, y);
     if (tile == SHOP_ATK) emit openShop(1);
     if (tile == SHOP_ITEM) emit openShop(2);
+}
+
+void GameMap::defeatBoss(int level) {
+    if (level == 4) {
+        m_boss1Defeated = true;
+        mapData[10][35] = FLOOR;
+    }
+    else if (level == 5) {
+        m_boss2Defeated = true;
+        mapData[10][53] = FLOOR;
+    }
+    else if (level == 6) {
+        mapData[5][44] = FLOOR;
+    }
 }

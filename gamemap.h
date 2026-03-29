@@ -6,6 +6,7 @@
 #include <vector>
 #include <QPoint>
 #include <QTimer>
+#include <QString>
 
 class GameMap : public QObject
 {
@@ -29,7 +30,9 @@ public:
         ROCK = 11,
         SHOP_ATK = 12,
         SHOP_ITEM = 13,
-        BOSS = 99,
+        BOSS1 = 98,
+        BOSS2 = 99,
+        BOSS3 = 100,
 
 
     };
@@ -38,9 +41,10 @@ public:
     Q_INVOKABLE bool isWalkable(int x, int y);
     Q_INVOKABLE void checkEncounter(int x, int y);
     Q_INVOKABLE void checkInteraction(int x, int y);
+    Q_INVOKABLE void defeatBoss(int level);
+
     void activateBuff();
     int buffTimeRemaining() const { return m_buffTimeRemaining; }
-    int m_highLevelBuff = false;
 
 private:
     int getTileType(int x, int y);
@@ -49,12 +53,18 @@ private:
     int bushSteps = 0;
     QTimer *m_buffTimer = nullptr;
     int m_buffTimeRemaining = 0;
+    int m_highLevelBuff = false;
+
+    bool m_boss1Defeated = false;
+    bool m_boss2Defeated = false;
 private slots:
     void updateBuffTimer();
+
 signals:
     void combat(int monsterLevel);
     void openShop(int shopType);
     void buffTimeChanged();
+    void showMessage(QString text);
 };
 
 #endif // GAMEMAP_H

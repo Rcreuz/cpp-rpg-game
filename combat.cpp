@@ -12,6 +12,14 @@ void Combat::startCombat(int level) {
     else if (level == 2) { m_monsterName = "Slime Rouge"; m_monsterMaxHp = 60; }
     else { m_monsterName = "Roi Slime"; m_monsterMaxHp = 150; }
 
+    if (level == 4) {
+        m_monsterName = "Garde Gauche"; m_monsterMaxHp = 200;
+    } else if (level == 5) {
+        m_monsterName = "Garde Droit"; m_monsterMaxHp = 200;
+    } else if (level == 6) {
+        m_monsterName = "Seigneur Sombre"; m_monsterMaxHp = 400;
+    }
+
     m_monsterHp = m_monsterMaxHp;
     m_isPlayerTurn = true;
     emit combatStatsChanged();
@@ -50,8 +58,7 @@ void Combat::performAttack(int attackIndex) {
 void Combat::monsterTurn() {
     if (!m_player || m_monsterHp <= 0) return;
 
-    int dmg = m_monsterLevel * 8;
-    m_player->takeDamage(dmg);
+    m_player->takeDamage(monsterDamage());
 
     if (m_player->hp() == 0) {
         m_player->die();
@@ -60,4 +67,13 @@ void Combat::monsterTurn() {
         m_isPlayerTurn = true;
         emit turnChanged();
     }
+}
+
+int Combat::monsterDamage() const {
+    if (m_monsterLevel == 1) return 5;
+    if (m_monsterLevel == 2) return 15;
+    if (m_monsterLevel == 3) return 30;
+    if (m_monsterLevel == 4 || m_monsterLevel == 5) return 55;
+    if (m_monsterLevel == 6) return 100;
+    return 0;
 }

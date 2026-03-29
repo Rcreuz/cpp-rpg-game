@@ -13,6 +13,7 @@ class Combat : public QObject
     Q_PROPERTY(int monsterMaxHp READ monsterMaxHp NOTIFY combatStatsChanged)
     Q_PROPERTY(QString monsterName READ monsterName NOTIFY combatStatsChanged)
     Q_PROPERTY(bool isPlayerTurn READ isPlayerTurn NOTIFY turnChanged)
+    Q_PROPERTY(int monsterDamage READ monsterDamage NOTIFY combatStatsChanged)
 
 public:
     explicit Combat(QObject *parent = nullptr);
@@ -25,6 +26,7 @@ public:
 
     int monsterHp() const { return m_monsterHp; }
     int monsterMaxHp() const { return m_monsterMaxHp; }
+    int monsterDamage() const;
     QString monsterName() const { return m_monsterName; }
     bool isPlayerTurn() const { return m_isPlayerTurn; }
 

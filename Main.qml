@@ -14,26 +14,34 @@ Window {
     property bool inShopItem: false
 
     Connections {
-            target: ObjetGameMap
-            function onOpenShop(shopType) {
-                //empêche le joueur de bouger
-                gameArea.moveUp = false; gameArea.moveDown = false;
-                gameArea.moveLeft = false; gameArea.moveRight = false;
+        target: ObjetGameMap
+        function onOpenShop(shopType) {
+        //empêche le joueur de bouger
+        gameArea.moveUp = false; gameArea.moveDown = false;
+        gameArea.moveLeft = false; gameArea.moveRight = false;
 
-                if (shopType === 1) inShopAtk = true;
-                if (shopType === 2) inShopItem = true;
-            }
-            function onCombat(level) {
-                currentMonsterLevel = level;
-                ObjetCombat.startCombat(level);
-                inCombat = true;
-            }
+        if (shopType === 1) inShopAtk = true;
+        if (shopType === 2) inShopItem = true;
         }
+        function onCombat(level) {
+            currentMonsterLevel = level;
+            ObjetCombat.startCombat(level);
+            inCombat = true;
+        }
+        function onShowMessage(msg) {
+            alertText.text = msg;
+            alertBox.visible = true;
+            alertTimer.start();
+        }
+    }
     Connections {
         target: ObjetCombat
         function onCombatEnded(playerWon) {
             if (playerWon) {
                 console.log("Victoire");
+                if (currentMonsterLevel >= 4) {
+                    ObjetGameMap.defeatBoss(currentMonsterLevel);
+                }
             } else {
                 console.log("Défaite");
             }
@@ -44,43 +52,44 @@ Window {
 
     Item {
         id: gameArea
-                anchors.fill: parent
-                focus: true
+            anchors.fill: parent
+            focus: true
 
-                property bool moveUp: false
-                property bool moveDown: false
-                property bool moveLeft: false
-                property bool moveRight: false
+            property bool moveUp: false
+            property bool moveDown: false
+            property bool moveLeft: false
+            property bool moveRight: false
 
-                Keys.onReleased: (event) => {
-                    if (event.isAutoRepeat) return;
+            Keys.onReleased: (event) => {
+                if (event.isAutoRepeat) return;
 
-                    if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) gameArea.moveUp = false;
-                    if (event.key === Qt.Key_Down || event.key === Qt.Key_S) gameArea.moveDown = false;
-                    if (event.key === Qt.Key_Left || event.key === Qt.Key_Q) gameArea.moveLeft = false;
-                    if (event.key === Qt.Key_Right || event.key === Qt.Key_D) gameArea.moveRight = false;
+                if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) gameArea.moveUp = false;
+                if (event.key === Qt.Key_Down || event.key === Qt.Key_S) gameArea.moveDown = false;
+                if (event.key === Qt.Key_Left || event.key === Qt.Key_Q) gameArea.moveLeft = false;
+                if (event.key === Qt.Key_Right || event.key === Qt.Key_D) gameArea.moveRight = false;
+            }
+
+            Keys.onPressed: (event)=> {
+                if (inCombat || inShopAtk || inShopItem || event.isAutoRepeat) return;
+
+                if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) gameArea.moveUp = true;
+                if (event.key === Qt.Key_Down || event.key === Qt.Key_S) gameArea.moveDown = true;
+                if (event.key === Qt.Key_Left || event.key === Qt.Key_Q) gameArea.moveLeft = true;
+                if (event.key === Qt.Key_Right || event.key === Qt.Key_D) gameArea.moveRight = true;
+            }
+
+            Timer {
+                id: movementTimer
+                running: !inCombat && !inShopAtk && !inShopItem && (gameArea.moveUp || gameArea.moveDown || gameArea.moveLeft || gameArea.moveRight)
+                repeat: true
+                interval: 15//0
+                onTriggered: {
+                    if(gameArea.moveUp) ObjetPlayer.up();
+                    if(gameArea.moveDown) ObjetPlayer.down();
+                    if(gameArea.moveRight) ObjetPlayer.right();
+                    if(gameArea.moveLeft) ObjetPlayer.left();
                 }
-
-                Keys.onPressed: (event)=> {
-                    if (inCombat || inShopAtk || inShopItem || event.isAutoRepeat) return;
-
-                    if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) gameArea.moveUp = true;
-                    if (event.key === Qt.Key_Down || event.key === Qt.Key_S) gameArea.moveDown = true;
-                    if (event.key === Qt.Key_Left || event.key === Qt.Key_Q) gameArea.moveLeft = true;
-                    if (event.key === Qt.Key_Right || event.key === Qt.Key_D) gameArea.moveRight = true;
-                }
-
-                Timer {
-                    id: movementTimer
-                    running: !inCombat && !inShopAtk && !inShopItem && (gameArea.moveUp || gameArea.moveDown || gameArea.moveLeft || gameArea.moveRight)
-                    repeat: true
-                    interval: 15//0
-                    onTriggered: {
-                        if(gameArea.moveUp) ObjetPlayer.up();
-                        if(gameArea.moveDown) ObjetPlayer.down();
-                        if(gameArea.moveRight) ObjetPlayer.right();
-                        if(gameArea.moveLeft) ObjetPlayer.left();
-                    }}
+            }
 
         Rectangle {
             id: map
@@ -130,6 +139,9 @@ Window {
                             case 9: return "assets/wall_top.png" // WALL_TOP
                             case 10: return "assets/floor.png" // FLOOR
                             case 11: return "assets/rock.png" // ROCK
+                            case 98: return "assets/boss2.png" //BOSS1
+                            case 99: return "assets/boss3.png" //BOSS2
+                            case 100: return "assets/boss1.png" //BOSS3
                             default: return ""
                         }
                         fillMode: Image.PreserveAspectFit
@@ -197,7 +209,7 @@ Window {
                             Rectangle { width: 140; height: 1; color: "black" }
 
                             Text { text: "Attaque :"; font.pixelSize: 10; font.bold: true }
-                            Text { text: "- Frappe (" + (currentMonsterLevel * 8) + " dmg)"; font.pixelSize: 10 }
+                            Text { text: "- Frappe (" + (ObjetCombat.monsterDamage) + " dmg)"; font.pixelSize: 10 }
                         }
                     }
 
@@ -340,6 +352,29 @@ Window {
             Button { text: "Potion de Soin Max - 10$"; width: 250; onClicked: ObjetPlayer.buyHeal() }
             Button { text: "Appât à Boss (Rencontre +) - 30$"; width: 250; onClicked: ObjetPlayer.buyBuff() }
             Button { text: "Quitter"; width: 250; onClicked:{ inShopItem = false; gameArea.forceActiveFocus()} }
+        }
+    }
+    Rectangle {
+        id: alertBox
+        width: 350; height: 60
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: 100 // Un peu en dessous du haut de l'écran
+        color: "#c0392b" // Rouge alerte
+        radius: 10; border.color: "white"; border.width: 2
+        visible: false // Caché par défaut
+        z: 200
+
+        Text {
+            id: alertText
+            anchors.centerIn: parent
+            color: "white"; font.bold: true; font.pixelSize: 14
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        Timer {
+            id: alertTimer
+            interval: 3000; repeat: false
+            onTriggered: alertBox.visible = false
         }
     }
 }
