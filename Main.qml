@@ -10,13 +10,37 @@ Window {
     property bool inCombat: false
     property int currentMonsterLevel: 1
 
+    property bool inShopAtk: false
+    property bool inShopItem: false
+
     Connections {
             target: ObjetGameMap
+            function onOpenShop(shopType) {
+                //empêche le joueur de bouger
+                gameArea.moveUp = false; gameArea.moveDown = false;
+                gameArea.moveLeft = false; gameArea.moveRight = false;
+
+                if (shopType === 1) inShopAtk = true;
+                if (shopType === 2) inShopItem = true;
+            }
             function onCombat(level) {
                 currentMonsterLevel = level;
+                ObjetCombat.startCombat(level);
                 inCombat = true;
             }
         }
+    Connections {
+        target: ObjetCombat
+        function onCombatEnded(playerWon) {
+            if (playerWon) {
+                console.log("Victoire");
+            } else {
+                console.log("Défaite");
+            }
+            inCombat = false; //ferme l'écran de combat
+            gameArea.forceActiveFocus();
+        }
+    }
 
     Item {
         id: gameArea
@@ -38,7 +62,7 @@ Window {
                 }
 
                 Keys.onPressed: (event)=> {
-                    if (inCombat || event.isAutoRepeat) return;
+                    if (inCombat || inShopAtk || inShopItem || event.isAutoRepeat) return;
 
                     if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) gameArea.moveUp = true;
                     if (event.key === Qt.Key_Down || event.key === Qt.Key_S) gameArea.moveDown = true;
@@ -48,7 +72,7 @@ Window {
 
                 Timer {
                     id: movementTimer
-                    running: !inCombat && (gameArea.moveUp || gameArea.moveDown || gameArea.moveLeft || gameArea.moveRight)
+                    running: !inCombat && !inShopAtk && !inShopItem && (gameArea.moveUp || gameArea.moveDown || gameArea.moveLeft || gameArea.moveRight)
                     repeat: true
                     interval: 15//0
                     onTriggered: {
@@ -83,6 +107,8 @@ Window {
                              case 3: return "#228b22" // TREE
                     //         case 4: return "#2c3e50" // WALL
                              case 5: return "#006400" // BUSH
+                             case 12: return "blue"
+                             case 13: return "blue"
                              default: return "#000000"
                          }
                      }
@@ -92,24 +118,22 @@ Window {
                         width: 32
                         height: 32
                         source : switch(modelData.type) {
-                            case 0: return "qrc:/assets/grass_1.png" // GRASS_1
-                            case 1: return "qrc:/assets/sand.png" // PATH
-                            case 2: return "qrc:/assets/water.png" // WATER
-                            case 3: return "qrc:/assets/rock.png" // TREE
-                            case 4: return "qrc:/assets/wall_1.png" // WALL
-                            case 5: return "qrc:/assets/bush.png" // BUSH
-                            case 6: return "qrc:/assets/grass_2.png" // GRASS_2
-                            case 7: return "qrc:/assets/wall_2.png" // WALL_2
-                            case 8: return "qrc:/assets/wall_3.png" // WALL_3
-                            case 9: return "qrc:/assets/wall_top.png" // WALL_TOP
-                            case 10: return "qrc:/assets/floor.png" // FLOOR
-                            case 11: return "qrc:/assets/rock.png" // ROCK
-                            default: return "transparent"
+                            case 0: return "assets/grass_1.png" // GRASS_1
+                            case 1: return "assets/sand.png" // PATH
+                            case 2: return "assets/water.png" // WATER
+                            case 3: return "assets/rock.png" // TREE
+                            case 4: return "assets/wall_1.png" // WALL
+                            case 5: return "assets/bush.png" // BUSH
+                            case 6: return "assets/grass_2.png" // GRASS_2
+                            case 7: return "assets/wall_2.png" // WALL_2
+                            case 8: return "assets/wall_3.png" // WALL_3
+                            case 9: return "assets/wall_top.png" // WALL_TOP
+                            case 10: return "assets/floor.png" // FLOOR
+                            case 11: return "assets/rock.png" // ROCK
+                            default: return ""
                         }
                         fillMode: Image.PreserveAspectFit
-                    } //faut mettre l'image du joueur, là c un cercle.
-
-
+                    }
                 }
             }
 
@@ -127,9 +151,9 @@ Window {
                     id: playerimage
                     width: 32
                     height: 32
-                    source: "qrc:/assets/player.png"
+                    source: "assets/player.png"
                     fillMode: Image.PreserveAspectFit
-                } //faut mettre l'image du joueur, là c un cercle.
+                }
             }
 
             Rectangle {
@@ -150,40 +174,172 @@ Window {
             Rectangle {
                 id: battleScreen
                 anchors.fill: parent
-                color: "#000000" // Bleu nuit
-                visible: inCombat // N'apparaît que lors d'un combat !
-                Text {
-                    text: "Un Monstre de Niveau " + currentMonsterLevel + " apparaît !"
-                    color: "white"
-                    font.pixelSize: 30
-                    anchors.top: parent.top
-                    anchors.topMargin: 50
-                    anchors.horizontalCenter: parent.horizontalCenter
-                }
+                color: "#CC000000"
+                visible: inCombat
 
-                // Un carré pour représenter le monstre en attendant l'image
                 Rectangle {
-                    width: 150; height: 150
-                    color: currentMonsterLevel === 3 ? "red" : (currentMonsterLevel === 2 ? "orange" : "yellow")
+                    width: 320
+                    height: 320
                     anchors.centerIn: parent
-                    radius: 10
-                }
+                    color: "#e0e0e0"
+                    border.color: "black"
+                    border.width: 2
+                    scale: 2
 
-                // Bouton pour gagner le combat
-                Button {
-                    text: "Attaquer et Gagner !"
-                    anchors.bottom: parent.bottom
-                    anchors.bottomMargin: 50
-                    anchors.horizontalCenter: parent.horizontalCenter
-                    width: 200; height: 50
-                    onClicked: {
-                        ObjetPlayer.winBattle(currentMonsterLevel); // Donne les récompenses
-                        inCombat = false; // Ferme l'écran de combat et rend la map
+                    //stats du monstre
+                    Item {
+                        x: 0; y: 0; width: 160; height: 160
+                        Column {
+                            anchors.centerIn: parent; spacing: 4
+                            Text { text: ObjetCombat.monsterName + " Niv. " + currentMonsterLevel; font.bold: true; font.pixelSize: 12 }
+                            Text { text: "HP: " + ObjetCombat.monsterHp + " / " + ObjetCombat.monsterMaxHp; font.pixelSize: 10; color: "red" }
+
+                            Rectangle { width: 140; height: 1; color: "black" }
+
+                            Text { text: "Attaque :"; font.pixelSize: 10; font.bold: true }
+                            Text { text: "- Frappe (" + (currentMonsterLevel * 8) + " dmg)"; font.pixelSize: 10 }
+                        }
+                    }
+
+                    //image du monstre
+                    Item {
+                        x: 160; y: 0; width: 160; height: 160
+                        Rectangle {
+                            width: 128; height: 128; anchors.centerIn: parent
+                            color: currentMonsterLevel === 3 ? "#e74c3c" : (currentMonsterLevel === 2 ? "#e67e22" : "#f1c40f")
+                            border.color: "black"; border.width: 2
+                            Text { text: "MONSTRE\n128x128"; anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter }
+                        }
+                    }
+
+                    // image du joueur
+                    Item {
+                        x: 0; y: 160; width: 160; height: 160
+                        Rectangle {
+                            width: 128; height: 128; anchors.centerIn: parent
+                            color: "#3498db"
+                            border.color: "black"; border.width: 2
+                            Text { text: "JOUEUR\n128x128"; color: "white"; anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter }
+                        }
+                    }
+
+                    //stats joueur et boutons
+                    Item {
+                        x: 160; y: 160; width: 160; height: 160
+                        Column {
+                            anchors.centerIn: parent; spacing: 6
+
+                            Text {
+                                text: "HP Joueur: " + ObjetPlayer.hp + " / " + ObjetPlayer.maxHp
+                                font.bold: true; font.pixelSize: 11; color: "green"
+                                anchors.horizontalCenter: parent.horizontalCenter
+                            }
+
+                            Text {
+                                text: ObjetCombat.isPlayerTurn ? "C'est votre tour !" : "Le monstre attaque..."
+                                color: ObjetCombat.isPlayerTurn ? "blue" : "red"
+                                font.pixelSize: 10; font.italic: true
+                                anchors.horizontalCenter: parent.horizontalCenter
+                            }
+
+                            Grid {
+                                columns: 2; spacing: 4; anchors.horizontalCenter: parent.horizontalCenter
+
+                                // On désactive (grise)
+                                //les boutons quand c'est pas notre tour ou attaque pas dispo
+                                enabled: ObjetCombat.isPlayerTurn
+                                opacity: ObjetCombat.isPlayerTurn ? 1.0 : 0.5
+
+                                Button {
+                                    width: 70; height: 30; text: "Atk1"
+                                    onClicked: { ObjetCombat.performAttack(1) }
+                                }
+                                Button {
+                                    width: 70; height: 30;
+                                    text: "Atk2\n[" + ObjetPlayer.atk2Uses + "]";
+                                    onClicked: { ObjetCombat.performAttack(2) }
+                                }
+                                Button {
+                                    width: 70; height: 30;
+                                    text: "Atk3\n[" + ObjetPlayer.atk3Uses + "]";
+                                    onClicked: { ObjetCombat.performAttack(3) }
+                                }
+                                Button {
+                                    width: 70; height: 30;
+                                    text: "Atk4\n[" + ObjetPlayer.atk4Uses + "]";
+                                    onClicked: { ObjetCombat.performAttack(4) }
+                                }
+                            }
+
+                            Button {
+                                width: 144; height: 25; text: "Fuir"
+                                anchors.horizontalCenter: parent.horizontalCenter
+                                enabled: ObjetCombat.isPlayerTurn // on ne fuit pas pendant l'attaque ennemie
+                                onClicked: { inCombat = false; }
+                            }
+                        }
                     }
                 }
             }
 
         }
 
+    }
+    Rectangle {
+        anchors.top: parent.top
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.margins: 15
+        width: 150
+        height: 40
+        color: "#e67e22"
+        border.color: "black"
+        border.width: 2
+        radius: 5
+        z: 100
+
+        visible: ObjetGameMap.buffTimeRemaining > 0
+
+        Text {
+            anchors.centerIn: parent
+            // affiche les secondes restantes en direct
+            text: "Appât : " + ObjetGameMap.buffTimeRemaining + " s"
+            font.bold: true
+            font.pixelSize: 16
+            color: "white"
+        }
+    }
+    // shop des attaques
+    Rectangle {
+        anchors.centerIn: parent; width: 400; height: 300
+        color: "#2c3e50"; border.color: "white"; border.width: 3; radius: 10
+        visible: inShopAtk
+
+        Column {
+            anchors.centerIn: parent; spacing: 15
+            Text { text: "MAÎTRE D'ARMES"; color: "white"; font.pixelSize: 20; font.bold: true; anchors.horizontalCenter: parent.horizontalCenter }
+            Text { text: "Votre Or : " + ObjetPlayer.money + " $"; color: "gold"; anchors.horizontalCenter: parent.horizontalCenter }
+
+            Button { text: "Acheter Coup Lourd (x5) - 15$"; width: 250; onClicked: ObjetPlayer.buyAttack(2) }
+            Button { text: "Acheter Soin (x3) - 25$"; width: 250; onClicked: ObjetPlayer.buyAttack(3) }
+            Button { text: "Acheter Frappe Ultime (x1) - 50$"; width: 250; onClicked: ObjetPlayer.buyAttack(4) }
+            Button { text: "Quitter"; width: 250; onClicked: {inShopAtk = false; gameArea.forceActiveFocus()} }
+        }
+    }
+
+    // shop des objets
+    Rectangle {
+        anchors.centerIn: parent; width: 400; height: 300
+        color: "#8e44ad"; border.color: "white"; border.width: 3; radius: 10
+        visible: inShopItem
+
+        Column {
+            anchors.centerIn: parent; spacing: 15
+            Text { text: "APOTHICAIRE"; color: "white"; font.pixelSize: 20; font.bold: true; anchors.horizontalCenter: parent.horizontalCenter }
+            Text { text: "Votre Or : " + ObjetPlayer.money + " $"; color: "gold"; anchors.horizontalCenter: parent.horizontalCenter }
+
+            Button { text: "Potion de Soin Max - 10$"; width: 250; onClicked: ObjetPlayer.buyHeal() }
+            Button { text: "Appât à Boss (Rencontre +) - 30$"; width: 250; onClicked: ObjetPlayer.buyBuff() }
+            Button { text: "Quitter"; width: 250; onClicked:{ inShopItem = false; gameArea.forceActiveFocus()} }
+        }
     }
 }

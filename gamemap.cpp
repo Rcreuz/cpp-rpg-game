@@ -1,6 +1,7 @@
 #include "gamemap.h"
 #include <QVariantMap>
 #include <cstdlib> //c'est pour avoir rand()
+#include <QTimer>
 
 
 GameMap::GameMap(QObject *parent) : QObject{parent} {
@@ -75,6 +76,9 @@ GameMap::GameMap(QObject *parent) : QObject{parent} {
         for (int x = 62; x <= 74; ++x) mapData[y][x] = FLOOR;
     }
 
+    mapData[44][22] = SHOP_ATK;  // Vendeur de gauche
+    mapData[44][68] = SHOP_ITEM; // Vendeur de droite
+
     for (int y = 42; y <= 47; ++y) {
         mapData[y][15] = WALLT;
         mapData[y][29] = WALLT;
@@ -101,6 +105,8 @@ GameMap::GameMap(QObject *parent) : QObject{parent} {
         for (int x = 9; x <= 30; ++x) mapData[y][x] = BUSH;
         for (int x = 60; x <= 81; ++x) mapData[y][x] = BUSH;
     }
+    m_buffTimer = new QTimer(this);
+    connect(m_buffTimer, &QTimer::timeout, this, &GameMap::updateBuffTimer);
 }
 
 int GameMap::getTileType(int x, int y) {
@@ -125,11 +131,29 @@ bool GameMap::isWalkable(int x, int y) {
     return (type == GRASS || type == PATH || type == BUSH || type == FLOOR || type == GRASS2 || type == BOSS);
 }
 
+void GameMap::activateBuff() {
+    m_highLevelBuff = true;
+    m_buffTimeRemaining = 60; // 60 secondes de buff
+    m_buffTimer->start(1000); // le timer "tic" toutes les 1000 millisecondes (1 seconde)
+    emit buffTimeChanged();
+}
+
+void GameMap::updateBuffTimer() {
+    if (m_buffTimeRemaining > 0) {
+        m_buffTimeRemaining--;
+        emit buffTimeChanged();
+    }
+
+    // si le temps est écoulé
+    if (m_buffTimeRemaining <= 0) {
+        m_highLevelBuff = false;
+        m_buffTimer->stop();
+    }
+}
 void GameMap::checkEncounter(int x, int y) {
     if (getTileType(x, y) == BUSH) {
         bushSteps++;
 
-        // REGLE ANTI-SPAM : Si c'est le même bush qu'avant et qu'on n'a pas fait 20 pas, 0% de chance
         if (QPoint(x, y) == lastBattlePos && bushSteps < 20) {
             return;
         }
@@ -143,10 +167,22 @@ void GameMap::checkEncounter(int x, int y) {
             //Tirage du niveau du monstre
             int monsterRoll = std::rand() % 100;
             int level = 1;
-            if (monsterRoll > 90) level = 3;
-            else if (monsterRoll > 80) level = 2;
+            if (m_highLevelBuff) {
+                if (monsterRoll > 50) {
+                    level = 3;
+                }
+                else if (monsterRoll > 20) level = 2;
+            } else {
+                if (monsterRoll > 90) level = 3;
+                else if (monsterRoll > 80) level = 2;
+            }
 
             emit combat(level);
         }
     }
+}
+void GameMap::checkInteraction(int x, int y) {
+    int tile = getTileType(x, y);
+    if (tile == SHOP_ATK) emit openShop(1);
+    if (tile == SHOP_ITEM) emit openShop(2);
 }

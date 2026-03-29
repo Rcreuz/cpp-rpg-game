@@ -3,13 +3,16 @@
 #include <QQmlContext>
 #include "player.h"
 #include "gamemap.h"
+#include "combat.h"
 
 int main(int argc, char *argv[])
 {
     QGuiApplication app(argc, argv);
     Player P;
     GameMap Map;
+    Combat combatLogic;
     P.setMap(&Map);
+    combatLogic.setPlayer(&P);
 
     QQmlApplicationEngine engine;
     QObject::connect(
@@ -20,6 +23,7 @@ int main(int argc, char *argv[])
         Qt::QueuedConnection);
     engine.rootContext()->setContextProperty("ObjetPlayer", &P);
     engine.rootContext()->setContextProperty("ObjetGameMap", &Map);
+    engine.rootContext()->setContextProperty("ObjetCombat", &combatLogic);
     engine.loadFromModule("projetcpp", "Main");
 
 

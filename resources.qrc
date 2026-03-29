@@ -1,5 +1,4 @@
 <RCC>
-    <qresource prefix="/new/prefix1"/>
     <qresource prefix="/">
         <file>assets/bush.png</file>
         <file>assets/door.png</file>

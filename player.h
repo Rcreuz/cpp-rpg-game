@@ -30,6 +30,24 @@ public:
     int maxHp() const { return m_maxHp; }
     int damage() const { return m_damage; }
 
+    void heal(int amount);
+    void takeDamage(int amount);
+    void die();
+
+    Q_PROPERTY(int atk2Uses READ atk2Uses NOTIFY statsChanged)
+    Q_PROPERTY(int atk3Uses READ atk3Uses NOTIFY statsChanged)
+    Q_PROPERTY(int atk4Uses READ atk4Uses NOTIFY statsChanged)
+
+    Q_INVOKABLE void buyAttack(int index);
+    Q_INVOKABLE void buyHeal();
+    Q_INVOKABLE void buyBuff();
+
+    bool useAttack(int index); // on vérif si on a le droit d'attaquer
+
+    int atk2Uses() const { return m_atk2Uses; }
+    int atk3Uses() const { return m_atk3Uses; }
+    int atk4Uses() const { return m_atk4Uses; }
+
 private:
     int m_x=45;
     int m_y=86;
@@ -37,7 +55,10 @@ private:
     int m_money = 0;
     int m_maxHp = 100;
     int m_hp = 100;
-    int m_damage = 2;
+    int m_damage = 8;
+    int m_atk2Uses = 0; // au début on a que l'attaque par défaut
+    int m_atk3Uses = 0;
+    int m_atk4Uses = 0;
 signals:
     void moved();
     void statsChanged();
