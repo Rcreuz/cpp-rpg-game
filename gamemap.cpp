@@ -217,7 +217,7 @@ void GameMap::defeatBoss(int level) {
     }
     else if (level == 5) {
         m_boss2Defeated = true;
-        mapData[10][53] = FLOOR;
+        mapData[10][55] = FLOOR;
     }
     else if (level == 6) {
         mapData[5][44] = FLOOR;

@@ -220,11 +220,11 @@ Window {
                             width: 128; height: 128; anchors.centerIn: parent
                             color: "transparent"
                             Image { source: switch(currentMonsterLevel){
-                                        case 1 : return ""
+                                        case 1 : return "assets/buizel.png"
                                         case 2 : return "assets/monstre1.png"
                                         case 3 : return ""
                                         case 4 : return "assets/zach.png"
-                                        case 5 : return ""
+                                        case 5 : return "assets/empoleon.png"
                                         case 6 : return "assets/chariz.png"
                                         default : return ""
                                     }
