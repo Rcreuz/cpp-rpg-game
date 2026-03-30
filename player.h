@@ -52,7 +52,7 @@ private:
     int m_x=45;
     int m_y=86;
     GameMap *m_map = nullptr;
-    int m_money = 0;
+    int m_money = 10000;
     int m_maxHp = 100;
     int m_hp = 100;
     int m_damage = 8;

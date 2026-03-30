@@ -16,5 +16,6 @@
         <file>assets/boss1.png</file>
         <file>assets/boss2.png</file>
         <file>assets/boss3.png</file>
+        <file>assets/zach.png</file>
     </qresource>
 </RCC>

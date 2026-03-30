@@ -218,9 +218,8 @@ Window {
                         x: 160; y: 0; width: 160; height: 160
                         Rectangle {
                             width: 128; height: 128; anchors.centerIn: parent
-                            color: currentMonsterLevel === 3 ? "#e74c3c" : (currentMonsterLevel === 2 ? "#e67e22" : "#f1c40f")
-                            border.color: "black"; border.width: 2
-                            Text { text: "MONSTRE\n128x128"; anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter }
+                            color: "transparent"
+                            Image { source: currentMonsterLevel === 4 ? "assets/zach.png" : (currentMonsterLevel === 3 ? "" : (currentMonsterLevel === 2 ? "" : "")); anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter }
                         }
                     }
 
