@@ -22,5 +22,6 @@
         <file>assets/empoleon.png</file>
         <file>assets/ash.png</file>
         <file>assets/monstre1.png</file>
+        <file>assets/dragapult.png</file>
     </qresource>
 </RCC>

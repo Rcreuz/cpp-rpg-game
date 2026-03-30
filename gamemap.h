@@ -45,6 +45,7 @@ public:
 
     void activateBuff();
     int buffTimeRemaining() const { return m_buffTimeRemaining; }
+    void playerdie();
 
 private:
     int getTileType(int x, int y);
@@ -65,6 +66,7 @@ signals:
     void openShop(int shopType);
     void buffTimeChanged();
     void showMessage(QString text);
+    void winscreen();
 };
 
 #endif // GAMEMAP_H

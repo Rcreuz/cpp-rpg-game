@@ -12,6 +12,7 @@ Window {
 
     property bool inShopAtk: false
     property bool inShopItem: false
+    property bool inWinScreen: false
 
     Connections {
         target: ObjetGameMap
@@ -33,6 +34,12 @@ Window {
             alertBox.visible = true;
             alertTimer.start();
         }
+        function onWinscreen(){
+            gameArea.moveUp = false; gameArea.moveDown = false;
+            gameArea.moveLeft = false; gameArea.moveRight = false;
+            inWinScreen = true
+        }
+
     }
     Connections {
         target: ObjetCombat
@@ -40,7 +47,7 @@ Window {
             if (playerWon) {
                 console.log("Victoire");
                 if (currentMonsterLevel >= 4) {
-                    ObjetGameMap.defeatBoss(currentMonsterLevel);
+                    ObjetGameMap.defeatBoss(currentMonsterLevel,ObjetPlayer.x,ObjetPlayer.y);
                 }
             } else {
                 console.log("Défaite");
@@ -70,7 +77,7 @@ Window {
             }
 
             Keys.onPressed: (event)=> {
-                if (inCombat || inShopAtk || inShopItem || event.isAutoRepeat) return;
+                if (inWinScreen || inCombat || inShopAtk || inShopItem || event.isAutoRepeat) return;
 
                 if (event.key === Qt.Key_Up || event.key === Qt.Key_Z) gameArea.moveUp = true;
                 if (event.key === Qt.Key_Down || event.key === Qt.Key_S) gameArea.moveDown = true;
@@ -210,7 +217,7 @@ Window {
                             Rectangle { width: 140; height: 1; color: "black" }
 
                             Text { text: "Attaque :"; font.pixelSize: 10; font.bold: true }
-                            Text { text: "- Frappe (" + (ObjetCombat.monsterDamage) + " dmg)"; font.pixelSize: 10 }
+                            Text { text: "- Frappe " + (ObjetCombat.monsterDamage) + " dmg"; font.pixelSize: 10 }
                         }
                     }
 
@@ -223,7 +230,7 @@ Window {
                             Image { source: switch(currentMonsterLevel){
                                         case 1 : return "assets/buizel.png"
                                         case 2 : return "assets/monstre1.png"
-                                        case 3 : return ""
+                                        case 3 : return "assets/dragapult.png"
                                         case 4 : return "assets/zach.png"
                                         case 5 : return "assets/empoleon.png"
                                         case 6 : return "assets/chariz.png"
@@ -385,5 +392,12 @@ Window {
             interval: 3000; repeat: false
             onTriggered: alertBox.visible = false
         }
+    }
+    Rectangle {
+        id: winScreen
+        visible: inWinScreen
+        width: 320; height: 320
+        anchors.centerIn: parent
+        color: "black"
     }
 }

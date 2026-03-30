@@ -8,16 +8,16 @@ void Combat::setPlayer(Player *player) { m_player = player; }
 
 void Combat::startCombat(int level) {
     m_monsterLevel = level;
-    if (level == 1) { m_monsterName = "Slime Bleu"; m_monsterMaxHp = 30; }
-    else if (level == 2) { m_monsterName = "Slime Rouge"; m_monsterMaxHp = 60; }
-    else { m_monsterName = "Roi Slime"; m_monsterMaxHp = 150; }
+    if (level == 1) { m_monsterName = "Niv 1"; m_monsterMaxHp = 30; }
+    else if (level == 2) { m_monsterName = "Niv 2"; m_monsterMaxHp = 60; }
+    else { m_monsterName = "Niv 3"; m_monsterMaxHp = 150; }
 
     if (level == 4) {
         m_monsterName = "Garde Gauche"; m_monsterMaxHp = 200;
     } else if (level == 5) {
         m_monsterName = "Garde Droit"; m_monsterMaxHp = 200;
     } else if (level == 6) {
-        m_monsterName = "Seigneur Sombre"; m_monsterMaxHp = 400;
+        m_monsterName = "BOSS"; m_monsterMaxHp = 400;
     }
 
     m_monsterHp = m_monsterMaxHp;
@@ -35,7 +35,7 @@ void Combat::performAttack(int attackIndex) {
 
     int dmg = 0;
     if (attackIndex == 1) dmg = m_player->damage();
-    else if (attackIndex == 2) dmg = m_player->damage() + 5;
+    else if (attackIndex == 2) dmg = m_player->damage() + 10;
     else if (attackIndex == 3) { m_player->heal(20); dmg = 0; }
     else if (attackIndex == 4) dmg = m_player->damage() * 2;
 

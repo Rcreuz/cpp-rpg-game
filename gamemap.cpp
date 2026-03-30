@@ -220,6 +220,15 @@ void GameMap::defeatBoss(int level) {
         mapData[10][55] = FLOOR;
     }
     else if (level == 6) {
-        mapData[5][44] = FLOOR;
+        mapData[5][45] = FLOOR;
+        emit winscreen();
     }
+}
+
+void GameMap::playerdie() {
+    m_boss1Defeated = false;
+    m_boss2Defeated = false;
+
+    mapData[10][35] = BOSS1;
+    mapData[10][55] = BOSS2;
 }

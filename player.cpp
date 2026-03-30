@@ -77,6 +77,7 @@ void Player::die() {
     m_hp = m_maxHp; // on ressuscite full HP
     m_x = 45;
     m_y = 86;
+    m_map->playerdie();
 
     emit moved();
     emit statsChanged();
