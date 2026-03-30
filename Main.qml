@@ -165,6 +165,7 @@ Window {
                     height: 32
                     source: "assets/player.png"
                     fillMode: Image.PreserveAspectFit
+                    //smooth: false
                 }
             }
 
@@ -228,7 +229,7 @@ Window {
                                         case 6 : return "assets/chariz.png"
                                         default : return ""
                                     }
-                                anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter }
+                                anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter ; smooth: false }
                         }
                     }
 
@@ -237,9 +238,9 @@ Window {
                         x: 0; y: 160; width: 160; height: 160
                         Rectangle {
                             width: 128; height: 128; anchors.centerIn: parent
-                            color: "#3498db"
-                            border.color: "black"; border.width: 2
-                            Text { text: "JOUEUR\n128x128"; color: "white"; anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter }
+                            color : "transparent";
+                            Image { source: "assets/ash.png"; anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter ;smooth: false}
+
                         }
                     }
 
