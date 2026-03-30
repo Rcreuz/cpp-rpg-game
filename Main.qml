@@ -219,7 +219,16 @@ Window {
                         Rectangle {
                             width: 128; height: 128; anchors.centerIn: parent
                             color: "transparent"
-                            Image { source: currentMonsterLevel === 4 ? "assets/zach.png" : (currentMonsterLevel === 3 ? "" : (currentMonsterLevel === 2 ? "" : "")); anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter }
+                            Image { source: switch(currentMonsterLevel){
+                                        case 1 : return ""
+                                        case 2 : return "assets/monstre1.png"
+                                        case 3 : return ""
+                                        case 4 : return "assets/zach.png"
+                                        case 5 : return ""
+                                        case 6 : return "assets/chariz.png"
+                                        default : return ""
+                                    }
+                                anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter }
                         }
                     }
 

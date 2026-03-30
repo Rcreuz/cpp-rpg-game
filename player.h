@@ -55,7 +55,7 @@ private:
     int m_money = 10000;
     int m_maxHp = 100;
     int m_hp = 100;
-    int m_damage = 8;
+    int m_damage = 1000;
     int m_atk2Uses = 0; // au début on a que l'attaque par défaut
     int m_atk3Uses = 0;
     int m_atk4Uses = 0;
