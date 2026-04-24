@@ -12,6 +12,7 @@ class GameMap : public QObject
 {
     Q_OBJECT
     Q_PROPERTY(int buffTimeRemaining READ buffTimeRemaining NOTIFY buffTimeChanged)
+    Q_PROPERTY(int evasionTimeRemaining READ evasionTimeRemaining NOTIFY evasionTimeChanged)
 public:
     explicit GameMap(QObject *parent = nullptr);
 
@@ -42,10 +43,15 @@ public:
     Q_INVOKABLE void checkEncounter(int x, int y);
     Q_INVOKABLE void checkInteraction(int x, int y);
     Q_INVOKABLE void defeatBoss(int level);
+    Q_INVOKABLE void reset();
 
     void activateBuff();
     int buffTimeRemaining() const { return m_buffTimeRemaining; }
     void playerdie();
+
+    void activateEvasionBuff();
+    int evasionTimeRemaining() const { return m_evasionTimeRemaining; }
+    bool isEvasionActive() const { return m_evasionBuff; }
 
 private:
     int getTileType(int x, int y);
@@ -56,6 +62,9 @@ private:
     int m_buffTimeRemaining = 0;
     int m_highLevelBuff = false;
 
+    bool m_evasionBuff = false;
+    int m_evasionTimeRemaining = 0;
+
     bool m_boss1Defeated = false;
     bool m_boss2Defeated = false;
 private slots:
@@ -65,6 +74,7 @@ signals:
     void combat(int monsterLevel);
     void openShop(int shopType);
     void buffTimeChanged();
+    void evasionTimeChanged();
     void showMessage(QString text);
     void winscreen();
 };

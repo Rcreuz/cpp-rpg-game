@@ -139,22 +139,40 @@ bool GameMap::isWalkable(int x, int y) {
 void GameMap::activateBuff() {
     m_highLevelBuff = true;
     m_buffTimeRemaining = 60; // 60 secondes de buff
-    m_buffTimer->start(1000); // le timer "tic" toutes les 1000 millisecondes (1 seconde)
+    m_buffTimer->start(1000); // le timer tic toutes les 1000 millisecondes
     emit buffTimeChanged();
 }
 
 void GameMap::updateBuffTimer() {
+    // Le buff de l'appât
     if (m_buffTimeRemaining > 0) {
         m_buffTimeRemaining--;
         emit buffTimeChanged();
+    } else {
+        m_highLevelBuff = false;
     }
 
-    // si le temps est écoulé
-    if (m_buffTimeRemaining <= 0) {
-        m_highLevelBuff = false;
+    // le buff effet troublant
+    if (m_evasionTimeRemaining > 0) {
+        m_evasionTimeRemaining--;
+        emit evasionTimeChanged();
+    } else {
+        m_evasionBuff = false;
+    }
+
+    // On coupe le moteur si plus aucun buff n'est actif
+    if (m_buffTimeRemaining <= 0 && m_evasionTimeRemaining <= 0) {
         m_buffTimer->stop();
     }
 }
+
+void GameMap::activateEvasionBuff() {
+    m_evasionBuff = true;
+    m_evasionTimeRemaining = 60; // Dure 60 secondes
+    if (!m_buffTimer->isActive()) m_buffTimer->start(1000);
+    emit evasionTimeChanged();
+}
+
 void GameMap::checkEncounter(int x, int y) {
     int tile = getTileType(x, y);
     if (tile == BOSS1) {
@@ -190,14 +208,29 @@ void GameMap::checkEncounter(int x, int y) {
             //Tirage du niveau du monstre
             int monsterRoll = std::rand() % 100;
             int level = 1;
+
             if (m_highLevelBuff) {
-                if (monsterRoll > 50) {
-                    level = 3;
+                // avec appât : 50% de chance d'avoir un Niv 3
+                if (monsterRoll >= 50) {
+                    level = 3; // 50% à 99% (50% de chance)
                 }
-                else if (monsterRoll > 20) level = 2;
+                else if (monsterRoll >= 20) {
+                    level = 2; // 20% à 49% (30% de chance)
+                }
+                else {
+                    level = 1; // 0% à 19% (20% de chance)
+                }
             } else {
-                if (monsterRoll > 90) level = 3;
-                else if (monsterRoll > 80) level = 2;
+                // SANS L'APPÂT : Seulement 10% de chance d'avoir un Niv 3
+                if (monsterRoll >= 90) {
+                    level = 3; // 90% à 99% (10% de chance)
+                }
+                else if (monsterRoll >= 70) {
+                    level = 2; // 70% à 89% (20% de chance)
+                }
+                else {
+                    level = 1; // 0% à 69% (70% de chance)
+                }
             }
 
             emit combat(level);
@@ -231,4 +264,35 @@ void GameMap::playerdie() {
 
     mapData[10][35] = BOSS1;
     mapData[10][55] = BOSS2;
+
+    m_highLevelBuff = false;
+    m_buffTimeRemaining = 0;
+
+    m_evasionBuff = false;
+    m_evasionTimeRemaining = 0;
+
+    if(m_buffTimer && m_buffTimer->isActive()) {
+        m_buffTimer->stop();
+    }
+
+    emit buffTimeChanged();
+    emit evasionTimeChanged();
+}
+
+void GameMap::reset() {
+    m_boss1Defeated = false;
+    m_boss2Defeated = false;
+
+    // On remet les Boss sur la carte
+    mapData[10][35] = BOSS1;
+    mapData[10][53] = BOSS2;
+    mapData[5][44] = BOSS3;
+
+    // Si un buff était en cours, on l'arrête
+    m_highLevelBuff = false;
+    m_buffTimeRemaining = 0;
+    m_evasionBuff = false;
+    m_evasionTimeRemaining = 0;
+    if(m_buffTimer) m_buffTimer->stop();
+    emit buffTimeChanged();
 }

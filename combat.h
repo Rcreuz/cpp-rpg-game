@@ -44,6 +44,7 @@ signals:
     void combatStatsChanged();
     void combatEnded(bool playerWon);
     void turnChanged();
+    void attackMiss(int attackIndex);
 };
 
 #endif // COMBAT_H

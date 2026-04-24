@@ -41,6 +41,10 @@ public:
     Q_INVOKABLE void buyAttack(int index);
     Q_INVOKABLE void buyHeal();
     Q_INVOKABLE void buyBuff();
+    Q_INVOKABLE void reset();
+    Q_INVOKABLE void buyEvasionBuff();
+
+    bool hasEvasionBuff() const; // Permettra au combat de vérifier si on a le buff
 
     bool useAttack(int index); // on vérif si on a le droit d'attaquer
 
@@ -52,10 +56,10 @@ private:
     int m_x=45;
     int m_y=86;
     GameMap *m_map = nullptr;
-    int m_money = 10000;
+    int m_money = 0;
     int m_maxHp = 100;
     int m_hp = 100;
-    int m_damage = 1000;
+    int m_damage = 10;
     int m_atk2Uses = 0; // au début on a que l'attaque par défaut
     int m_atk3Uses = 0;
     int m_atk4Uses = 0;

@@ -23,5 +23,11 @@
         <file>assets/ash.png</file>
         <file>assets/monstre1.png</file>
         <file>assets/dragapult.png</file>
+        <file>assets/bossvert.png</file>
+        <file>assets/bossbleu.png</file>
+        <file>assets/bossrouge.png</file>
+        <file>assets/exploration.mp3</file>
+        <file>assets/victory.mp3</file>
+        <file>assets/tutocpp.mp4</file>
     </qresource>
 </RCC>

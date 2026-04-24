@@ -16,9 +16,9 @@ qt_add_qml_module(appprojetcpp
     URI projetcpp
     QML_FILES
         Main.qml
-        RESOURCES Player.qrc
+        RESOURCES
         SOURCES player.h player.cpp
-        QML_FILES Player.qml
+        QML_FILES
         SOURCES gamemap.h gamemap.cpp
         resources.qrc
         RESOURCES assets/boss1.png assets/boss2.png assets/boss3.png assets/bush.png assets/door.png assets/floor.png assets/grass_1.png assets/grass_2.png assets/player.png assets/rock.png assets/sand.png assets/wall_1.png assets/wall_2.png assets/wall_3.png assets/wall_top.png assets/water.png
@@ -29,6 +29,13 @@ qt_add_qml_module(appprojetcpp
         RESOURCES assets/empoleon.png
         RESOURCES assets/ash.png assets/monstre1.png
         RESOURCES assets/dragapult.png
+        RESOURCES
+        RESOURCES assets/bossvert.png
+        RESOURCES assets/bossbleu.png
+        RESOURCES assets/bossrouge.png
+        RESOURCES
+        RESOURCES assets/exploration.mp3 assets/victory.mp3
+        RESOURCES assets/tutocpp.mp4
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

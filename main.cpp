@@ -1,12 +1,15 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
+#include <QLoggingCategory>
 #include "player.h"
 #include "gamemap.h"
 #include "combat.h"
 
 int main(int argc, char *argv[])
 {
+    QLoggingCategory::setFilterRules(QStringLiteral("qt.multimedia.ffmpeg.*=false\nqt.multimedia.*=false"));
+
     QGuiApplication app(argc, argv);
     Player P;
     GameMap Map;
