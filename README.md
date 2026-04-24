@@ -101,7 +101,7 @@ Le C++ ne dessine rien. Il se contente d'émettre des signaux (Ex: `emit moved()
 ##  Installation et Compilation
 
 ### Prérequis
-* **Compilateur :** C++17 minimum.
+* **Compilateur :** C++.
 * **Framework :** Qt 6 (incluant les modules `QtQml`, `QtQuick`, et `QtMultimedia`).
 * **Build System :** CMake.
 
