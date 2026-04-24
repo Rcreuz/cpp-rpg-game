@@ -50,7 +50,7 @@ Le joueur débute sa quête sans équipement (Niveau de base : 100 HP, 10 Dégâ
 
 Le moteur du jeu (logique, mathématiques, gestion de la mémoire) est entièrement codé en **C++**, tandis que le rendu graphique et l'UX sont délégués au moteur **Qt Quick / QML**.
 
-### 1. Le Back-End C++ (Logique Métier et Algorithmes)
+### 1. Le Back-End C++ (Logique)
 
 Le cœur du jeu est divisé en trois classes majeures, instanciées dans le `main.cpp` et injectées dans le moteur QML via `setContextProperty`.
 
