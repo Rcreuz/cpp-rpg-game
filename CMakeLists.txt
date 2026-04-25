@@ -37,6 +37,8 @@ qt_add_qml_module(appprojetcpp
         RESOURCES assets/exploration.mp3 assets/victory.mp3
         RESOURCES assets/tutocpp.mp4
         RESOURCES README.md
+        RESOURCES assets/battlebackground.png
+        RESOURCES assets/ash1.png
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.

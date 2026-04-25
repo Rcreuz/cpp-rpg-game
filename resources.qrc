@@ -29,5 +29,7 @@
         <file>assets/exploration.mp3</file>
         <file>assets/victory.mp3</file>
         <file>assets/tutocpp.mp4</file>
+        <file>assets/battlebackground.png</file>
+        <file>assets/ash1.png</file>
     </qresource>
 </RCC>

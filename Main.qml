@@ -35,6 +35,16 @@ Window {
     property bool inShopItem: false
     property bool inWinScreen: false
 
+    property bool isAttacking: false
+
+    Timer {
+        id: attackTimer
+        interval: 1000
+        repeat: false
+        onTriggered: isAttacking = false
+    }
+
+
     property bool inTuto: true // On commence le jeu en mode tuto
 
     readonly property string infoArmurier: "• Coup Lourd : Dégâts +25 (5% de chance de rater).\n• Frappe Magique : Dégâts +50 (10% de chance de rater).\n• Frappe Ultime : Dégâts +100 (15% de chance de rater)."
@@ -135,7 +145,7 @@ Window {
                 id: movementTimer
                 running: !inCombat && !inShopAtk && !inShopItem && (gameArea.moveUp || gameArea.moveDown || gameArea.moveLeft || gameArea.moveRight)
                 repeat: true
-                interval: 50
+                interval: 150
                 onTriggered: {
                     if(gameArea.moveUp) ObjetPlayer.up();
                     if(gameArea.moveDown) ObjetPlayer.down();
@@ -240,7 +250,7 @@ Window {
 
                     Text {
                         anchors.centerIn: parent
-                        text: "💰 " + ObjetPlayer.money + " $"
+                        text:  ObjetPlayer.money + " $"
                         color: "#f1c40f"; font.bold: true; font.pixelSize: 18
                     }
                 }
@@ -292,7 +302,7 @@ Window {
                             width: 60; height: parent.height
                             Column {
                                 anchors.centerIn: parent
-                                Text { text: "⚔️ Force"; color: "gray"; font.bold: true; font.pixelSize: 12; anchors.horizontalCenter: parent.horizontalCenter }
+                                Text { text: "Force"; color: "gray"; font.bold: true; font.pixelSize: 12; anchors.horizontalCenter: parent.horizontalCenter }
                                 Text { text: ObjetPlayer.damage; color: "white"; font.bold: true; font.pixelSize: 20; anchors.horizontalCenter: parent.horizontalCenter }
                             }
                         }
@@ -325,6 +335,8 @@ Window {
                 color: "#CC000000"
                 visible: inCombat
 
+
+
                 Rectangle {
                     width: 320
                     height: 320
@@ -333,6 +345,8 @@ Window {
                     border.color: "black"
                     border.width: 2
                     scale: 2
+
+                    Image { source: "assets/battlebackground.png" }
 
                     //stats du monstre
                     Item {
@@ -426,13 +440,22 @@ Window {
                         }
                     }
 
+
+
                     // image du joueur
                     Item {
                         x: 0; y: 160; width: 160; height: 160
                         Rectangle {
                             width: 128; height: 128; anchors.centerIn: parent
                             color : "transparent";
-                            Image { source: "assets/ash.png"; anchors.centerIn: parent; horizontalAlignment: Text.AlignHCenter ;smooth: false}
+                            Image {
+                                source: isAttacking ? "assets/ash1.png" : "assets/ash.png"
+                                anchors.centerIn: parent
+                                width: 128
+                                height: 128
+                                fillMode: Image.PreserveAspectFit
+                                smooth: false
+                            }
 
                         }
                     }
@@ -475,7 +498,9 @@ Window {
 
                                     Button {
                                         width: 72; height: 30
-                                        onClicked: { ObjetCombat.performAttack(1) }
+                                        onClicked: { isAttacking = true
+                                            attackTimer.restart()
+                                            ObjetCombat.performAttack(1) }
                                         contentItem: Item {
                                         anchors.fill: parent
                                         Text { text: "Normal"; color: "white"; font.bold: true; font.pixelSize: 10; anchors.centerIn: parent }
@@ -486,7 +511,10 @@ Window {
                                     Button {
                                         width: 72; height: 30
                                         enabled: ObjetPlayer.atk2Uses > 0; opacity: enabled ? 1.0 : 0.4
-                                        onClicked: { ObjetCombat.performAttack(2) }
+                                        onClicked: {
+                                            isAttacking = true
+                                            attackTimer.restart()
+                                            ObjetCombat.performAttack(2) }
                                         contentItem: Item {
                                         anchors.fill: parent
                                         Text { text: "Lourd"; color: "white"; font.bold: true; font.pixelSize: 10; anchors.centerIn: parent; anchors.verticalCenterOffset: -2 }
@@ -498,7 +526,11 @@ Window {
                                     Button {
                                         width: 72; height: 30
                                         enabled: ObjetPlayer.atk3Uses > 0; opacity: enabled ? 1.0 : 0.4
-                                        onClicked: { ObjetCombat.performAttack(3) }
+                                        onClicked: {
+
+                                            isAttacking = true
+                                            attackTimer.restart()
+                                            ObjetCombat.performAttack(3) }
                                         contentItem: Item {
                                         anchors.fill: parent
                                         Text { text: "Magique"; color: "white"; font.bold: true; font.pixelSize: 10; anchors.centerIn: parent; anchors.verticalCenterOffset: -2 }
@@ -510,7 +542,11 @@ Window {
                                     Button {
                                         width: 72; height: 30
                                         enabled: ObjetPlayer.atk4Uses > 0; opacity: enabled ? 1.0 : 0.4
-                                        onClicked: { ObjetCombat.performAttack(4) }
+                                        onClicked: {
+                                            isAttacking = true
+                                            attackTimer.restart()
+
+                                            ObjetCombat.performAttack(4) }
                                         contentItem: Item {
                                         anchors.fill: parent
                                         Text { text: "Ultime"; color: "white"; font.bold: true; font.pixelSize: 10; anchors.centerIn: parent; anchors.verticalCenterOffset: -2 }
@@ -595,7 +631,7 @@ Window {
                     spacing: 20
 
                     Text {
-                        text: "📜 DESCRIPTION DES ITEMS"
+                        text: "DESCRIPTION DES ITEMS"
                         color: "#f1c40f"
                         font.bold: true; font.pixelSize: 18
                         anchors.horizontalCenter: parent.horizontalCenter
