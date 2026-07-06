@@ -145,7 +145,7 @@ Window {
                 id: movementTimer
                 running: !inCombat && !inShopAtk && !inShopItem && (gameArea.moveUp || gameArea.moveDown || gameArea.moveLeft || gameArea.moveRight)
                 repeat: true
-                interval: 150
+                interval: 50
                 onTriggered: {
                     if(gameArea.moveUp) ObjetPlayer.up();
                     if(gameArea.moveDown) ObjetPlayer.down();
